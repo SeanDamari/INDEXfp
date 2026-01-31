@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>צילומי מסך - Device Fingerprinting Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 40px;
+        }
+
+        .screenshot-section {
+            margin: 40px 0;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .screenshot-section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .screenshot-section p {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .mockup {
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .browser-bar {
+            background: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 10px 10px 0 0;
+            margin: -30px -30px 20px -30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .browser-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .url-bar {
+            flex: 1;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-right: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border: 3px solid #28a745;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .success-box .icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .success-box h3 {
+            color: #155724;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .error-box {
+            background: #f8d7da;
+            border: 3px solid #dc3545;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .error-box .icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .error-box h3 {
+            color: #721c24;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .fingerprint-display {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 25px;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: 10%;
+            left: 10%;
+            height: 3px;
+            background: #667eea;
+            z-index: 0;
+        }
+
+        .step {
+            text-align: center;
+            z-index: 1;
+            background: white;
+            padding: 0 15px;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 10px;
+            font-size: 1.2em;
+        }
+
+        .step-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .flow-diagram {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .flow-box {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .flow-arrow {
+            text-align: center;
+            font-size: 2em;
+            color: #667eea;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 צילומי מסך - תהליך העבודה</h1>
+
+        <!-- Screenshot 1: Landing Page -->
+        <div class="screenshot-section">
+            <h2>1️⃣ עמוד הבית - הסבר ראשוני</h2>
+            <p>המשתמש נכנס לאתר ורואה הסבר פשוט על הטכנולוגיה:</p>
+            
+            <div class="mockup">
+                <div class="browser-bar">
+                    <div class="browser-dot dot-red"></div>
+                    <div class="browser-dot dot-yellow"></div>
+                    <div class="browser-dot dot-green"></div>
+                    <div class="url-bar">http://localhost:5000</div>
+                </div>
+
+                <h2 style="color: #667eea; text-align: center; font-size: 2em;">🔒 העלאה אנונימית - ניסיון אחד בלבד</h2>
+                
+                <div style="background: #e9ecef; padding: 30px; border-radius: 15px; margin: 20px 0;">
+                    <h3 style="color: #333;">איך זה עובד?</h3>
+                    <p style="font-size: 1.1em; color: #666;">
+                        אנחנו משתמשים בטכנולוגיית <strong>Device Fingerprinting</strong> כדי לזהות את המכשיר שלך
+                        בלי לשמור מידע אישי. כל מכשיר יכול להעלות <strong>סרטון אחד בלבד</strong>.
+                    </p>
+                </div>
+
+                <div class="step-indicator">
+                    <div class="step">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">זיהוי מכשיר</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">בדיקה</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">העלאה</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">חסימה</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screenshot 2: Upload Process -->
+        <div class="screenshot-section">
+            <h2>2️⃣ תהליך ההעלאה - פעם ראשונה</h2>
+            <p>המשתמש בוחר קובץ ומעלה אותו:</p>
+            
+            <div class="mockup">
+                <div class="browser-bar">
+                    <div class="browser-dot dot-red"></div>
+                    <div class="browser-dot dot-yellow"></div>
+                    <div class="browser-dot dot-green"></div>
+                    <div class="url-bar">http://localhost:5000</div>
+                </div>
+
+                <div style="text-align: center; margin: 30px 0;">
+                    <div style="background: #d1ecf1; border: 2px solid #17a2b8; border-radius: 15px; padding: 25px; display: inline-block;">
+                        ⏳ <strong>בודק את המכשיר שלך...</strong>
+                        <div style="margin-top: 10px; font-size: 0.9em; color: #0c5460;">
+                            מזהה: Ktxj6v7wKZP9...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow-diagram">
+                    <div class="flow-box">
+                        🔍 <strong>איסוף מידע על המכשיר</strong><br>
+                        <small>Canvas, WebGL, רזולוציה, דפדפן</small>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-box">
+                        🔐 <strong>יצירת Hash ייחודי</strong><br>
+                        <small>abc123def456xyz789</small>
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-box">
+                        ✅ <strong>בדיקה: מכשיר לא ברשימה</strong><br>
+                        <small>מאושר להעלאה!</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screenshot 3: Success -->
+        <div class="screenshot-section">
+            <h2>3️⃣ העלאה מוצלחת! ✅</h2>
+            <p>הסרטון הועלה בהצלחה והמכשיר נשמר ברשימה:</p>
+            
+            <div class="mockup">
+                <div class="browser-bar">
+                    <div class="browser-dot dot-red"></div>
+                    <div class="browser-dot dot-yellow"></div>
+                    <div class="browser-dot dot-green"></div>
+                    <div class="url-bar">http://localhost:5000</div>
+                </div>
+
+                <div class="success-box">
+                    <div class="icon">✅</div>
+                    <h3>הסרטון הועלה בהצלחה!</h3>
+                    <p style="margin: 15px 0; color: #155724;">
+                        קובץ: <strong>my-video.mp4</strong> (25.4 MB)<br>
+                        מזהה מכשיר: <strong>abc123def456</strong><br>
+                        זמן העלאה: <strong>21/11/2025 15:30</strong>
+                    </p>
+                    <div style="background: #c3e6cb; padding: 15px; border-radius: 10px; margin-top: 20px;">
+                        <strong>💡 נסה להעלות שוב - תראה שזה חסום!</strong>
+                    </div>
+                </div>
+
+                <div class="fingerprint-display">
+[15:30:12] ✅ קובץ התקבל: my-video.mp4<br>
+[15:30:13] 🔍 מזהה מכשיר: abc123def456xyz789<br>
+[15:30:13] ✅ בדיקה: מכשיר לא ברשימה<br>
+[15:30:14] 📤 שומר קובץ בשרת...<br>
+[15:30:15] 💾 שמירת מזהה ב-Redis<br>
+[15:30:15] ✅ העלאה הושלמה בהצלחה!
+                </div>
+            </div>
+        </div>
+
+        <!-- Screenshot 4: Second Attempt Blocked -->
+        <div class="screenshot-section">
+            <h2>4️⃣ ניסיון שני - חסום! ❌</h2>
+            <p>כשהמשתמש מנסה להעלות שוב מאותו מכשיר:</p>
+            
+            <div class="mockup">
+                <div class="browser-bar">
+                    <div class="browser-dot dot-red"></div>
+                    <div class="browser-dot dot-yellow"></div>
+                    <div class="browser-dot dot-green"></div>
+                    <div class="url-bar">http://localhost:5000</div>
+                </div>
+
+                <div class="error-box">
+                    <div class="icon">❌</div>
+                    <h3>העלאה נדחתה!</h3>
+                    <p style="margin: 15px 0; color: #721c24;">
+                        <strong>המכשיר הזה כבר העלה סרטון</strong><br>
+                        תאריך העלאה קודמת: <strong>21/11/2025 15:30</strong><br>
+                        מזהה מכשיר: <strong>abc123def456</strong>
+                    </p>
+                    <div style="background: #f5c6cb; padding: 15px; border-radius: 10px; margin-top: 20px;">
+                        <strong>🔒 מכשיר זה לא יכול להעלות סרטון נוסף</strong>
+                    </div>
+                </div>
+
+                <div class="fingerprint-display">
+[15:35:20] 🔍 מזהה מכשיר: abc123def456xyz789<br>
+[15:35:20] ⚠️ בדיקה: מכשיר כבר ברשימה!<br>
+[15:35:20] ❌ העלאה נדחתה<br>
+[15:35:20] 📊 תאריך העלאה הקודמת: 21/11/2025 15:30<br>
+[15:35:20] 🔒 חסימת ניסיון העלאה כפול
+                </div>
+            </div>
+        </div>
+
+        <!-- Screenshot 5: Debug View -->
+        <div class="screenshot-section">
+            <h2>5️⃣ תצוגת Debug - מה קורה מאחורי הקלעים</h2>
+            <p>המשתמש יכול לראות את כל המידע הטכני:</p>
+            
+            <div class="mockup">
+                <div class="browser-bar">
+                    <div class="browser-dot dot-red"></div>
+                    <div class="browser-dot dot-yellow"></div>
+                    <div class="browser-dot dot-green"></div>
+                    <div class="url-bar">http://localhost:5000/debug</div>
+                </div>
+
+                <h3 style="color: #667eea; margin-bottom: 20px;">🔍 טביעת האצבע של המכשיר שלך:</h3>
+
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 15px 0;">
+                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px; font-family: monospace;">
+                        <div style="font-weight: bold; color: #667eea;">🆔 מזהה ייחודי:</div>
+                        <div>Ktxj6v7wKZP9jH2c4kLp</div>
+                        
+                        <div style="font-weight: bold; color: #667eea;">📊 רמת ביטחון:</div>
+                        <div>99.5%</div>
+                        
+                        <div style="font-weight: bold; color: #667eea;">🖥️ רזולוציה:</div>
+                        <div>1920 x 1080</div>
+                        
+                        <div style="font-weight: bold; color: #667eea;">🎨 Canvas Hash:</div>
+                        <div>a7f3b2c9d5e1f8...</div>
+                        
+                        <div style="font-weight: bold; color: #667eea;">🎮 WebGL:</div>
+                        <div>ANGLE (Intel HD Graphics)</div>
+                        
+                        <div style="font-weight: bold; color: #667eea;">💻 פלטפורמה:</div>
+                        <div>Win32</div>
+                        
+                        <div style="font-weight: bold; color: #667eea;">🌐 שפות:</div>
+                        <div>he-IL, en-US</div>
+                        
+                        <div style="font-weight: bold; color: #667eea;">🕐 אזור זמן:</div>
+                        <div>Asia/Jerusalem</div>
+                    </div>
+                </div>
+
+                <div class="code-block">
+// Device Fingerprint Components:<br>
+{<br>
+&nbsp;&nbsp;"visitorId": "Ktxj6v7wKZP9jH2c4kLp",<br>
+&nbsp;&nbsp;"confidence": 0.995,<br>
+&nbsp;&nbsp;"components": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"canvas": "a7f3b2c9...",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"webgl": "ANGLE (Intel HD Graphics)",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"screen": [1920, 1080],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"timezone": "Asia/Jerusalem",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"language": "he-IL"<br>
+&nbsp;&nbsp;}<br>
+}
+                </div>
+            </div>
+        </div>
+
+        <!-- Screenshot 6: Incognito Test -->
+        <div class="screenshot-section">
+            <h2>6️⃣ בדיקה: מצב גלישה בסתר (Incognito)</h2>
+            <p>גם במצב Incognito, המערכת מזהה את המכשיר:</p>
+            
+            <div class="mockup">
+                <div class="browser-bar" style="background: #2d2d2d;">
+                    <div class="browser-dot dot-red"></div>
+                    <div class="browser-dot dot-yellow"></div>
+                    <div class="browser-dot dot-green"></div>
+                    <div class="url-bar" style="background: #1e1e1e; color: white;">
+                        🕵️ http://localhost:5000 (Incognito Mode)
+                    </div>
+                </div>
+
+                <div style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 15px; padding: 25px; margin: 20px 0;">
+                    <h3 style="color: #856404;">⚠️ מצב גלישה בסתר</h3>
+                    <p style="color: #856404; margin-top: 10px;">
+                        אתה גולש במצב Incognito, אבל המערכת עדיין מזהה את המכשיר שלך!
+                    </p>
+                </div>
+
+                <div class="error-box">
+                    <div class="icon">🔒</div>
+                    <h3>גם במצב סתר - חסום!</h3>
+                    <p style="margin: 15px 0; color: #721c24;">
+                        הטביעה הדיגיטלית זהה גם במצב Incognito<br>
+                        <strong>Canvas + WebGL זהים!</strong>
+                    </p>
+                </div>
+
+                <div style="background: #e9ecef; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <strong>💡 למה זה עובד?</strong><br>
+                    <p style="margin-top: 10px; color: #666;">
+                        Device Fingerprinting לא מתבסס על Cookies או LocalStorage.
+                        הוא משתמש בפרמטרים של החומרה והדפדפן שלא משתנים במצב Incognito.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="screenshot-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h2 style="color: white;">🎯 סיכום התהליך</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 30px;">
+                <div style="background: rgba(255,255,255,0.1); padding: 25px; border-radius: 15px;">
+                    <div style="font-size: 3em; margin-bottom: 10px;">✅</div>
+                    <h3>העלאה ראשונה</h3>
+                    <p>מכשיר חדש מזוהה ומאושר להעלאה</p>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.1); padding: 25px; border-radius: 15px;">
+                    <div style="font-size: 3em; margin-bottom: 10px;">❌</div>
+                    <h3>העלאה שנייה</h3>
+                    <p>אותו מכשיר נחסם אוטומטית</p>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.1); padding: 25px; border-radius: 15px;">
+                    <div style="font-size: 3em; margin-bottom: 10px;">🔒</div>
+                    <h3>Incognito</h3>
+                    <p>גם במצב סתר - המערכת מזהה</p>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.1); padding: 25px; border-radius: 15px;">
+                    <div style="font-size: 3em; margin-bottom: 10px;">🔍</div>
+                    <h3>שקיפות</h3>
+                    <p>המשתמש רואה מה קורה</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
